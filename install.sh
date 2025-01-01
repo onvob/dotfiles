@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
+BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d%H%M%S)"
+
+link_file() {
+    local src="$1" dest="$HOME/.$(basename "$1" .conf)"
+    if [ -e "$dest" ] && [ ! -L "$dest" ]; then
+        mkdir -p "$BACKUP_DIR"
+        mv "$dest" "$BACKUP_DIR/"
+        echo "backed up: $dest -> $BACKUP_DIR/"
+    fi
+    ln -sfn "$src" "$dest"
+    echo "linked: $dest -> $src"
+}
+
+echo "Installing dotfiles from $DOTFILES_DIR ..."
+
+for f in "$DOTFILES_DIR"/*.conf; do
+    [ -f "$f" ] && link_file "$f"
+done
+
+echo ""
+echo "Done. Restart your shell or run: source ~/.bashrc"
